@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400&display=swap');
+
+:root {
+  font-family: 'Playfair Display', serif;
+  /* Use Serif for that Museum feel */
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #050505;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  /* Prevent scroll */
+  background: #000;
+  cursor: none;
+  /* Hide default cursor */
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* UI Utility Classes */
+.serif {
+  font-family: 'Playfair Display', serif;
+}
+
+.sans {
+  font-family: 'Inter', sans-serif;
+}
