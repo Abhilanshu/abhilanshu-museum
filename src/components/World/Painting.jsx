@@ -1,62 +1,74 @@
 import { useRef, useState } from 'react'
 import { Text } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
 import { useGameStore } from '../../stores/useGameStore'
-import * as THREE from 'three'
+import gsap from 'gsap'
 
 export function Painting({
     id,
-    position = [0, 1.5, 0],
+    position,
     rotation = [0, 0, 0],
-    color = '#ff0055',
-    label = 'Artifact'
+    color = "#444444",
+    label = "Art"
 }) {
-    const group = useRef()
     const enterPainting = useGameStore((state) => state.enterPainting)
+    const setSketchIntensity = useGameStore((state) => state.setSketchIntensity)
+    const mode = useGameStore((state) => state.mode)
     const [hovered, setHover] = useState(false)
 
-    // Simple hover animation
-    useFrame((state, delta) => {
-        if (hovered) {
-            group.current.scale.lerp(new THREE.Vector3(1.1, 1.1, 1.1), 0.1)
-        } else {
-            group.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.1)
-        }
-    })
-
     return (
-        <group
-            ref={group}
-            position={position}
-            rotation={rotation}
-            onPointerOver={() => setHover(true)}
-            onPointerOut={() => setHover(false)}
-            onClick={() => {
-                console.log('Clicked painting:', id)
-                enterPainting(id)
-            }}
-        >
-            {/* Frame */}
-            <mesh>
-                <boxGeometry args={[3, 2, 0.1]} />
-                <meshStandardMaterial color="#333" />
+        <group position={position} rotation={rotation}>
+            {/* FRAME */}
+            <mesh position={[0, 0, -0.05]}>
+                <boxGeometry args={[3.2, 4.2, 0.1]} />
+                <meshStandardMaterial color="#2d2d2d" roughness={0.8} />
             </mesh>
 
-            {/* Canvas / Art Area */}
-            <mesh position={[0, 0, 0.06]}>
-                <planeGeometry args={[2.8, 1.8]} />
-                <meshStandardMaterial color={color} roughness={0.2} metalness={0.5} />
-            </mesh>
-
-            {/* Label (Floating Text) */}
-            <Text
-                position={[0, -1.2, 0]}
-                fontSize={0.15}
-                color="black"
-                anchorX="center"
-                anchorY="middle"
+            {/* CANVAS (Clickable) */}
+            <mesh
+                onPointerOver={() => mode === 'roaming' && setHover(true)}
+                onPointerOut={() => setHover(false)}
+                onClick={(e) => {
+                    e.stopPropagation()
+                    if (mode === 'roaming') {
+                        // Trigger sketch transition
+                        let obj = { val: 0 }
+                        gsap.to(obj, {
+                            val: 1,
+                            duration: 0.8,
+                            ease: "power2.in",
+                            onUpdate: () => setSketchIntensity(obj.val),
+                            onComplete: () => {
+                                enterPainting(id)
+                                gsap.to(obj, {
+                                    val: 0,
+                                    duration: 1.2,
+                                    ease: "power2.out",
+                                    delay: 0.5,
+                                    onUpdate: () => setSketchIntensity(obj.val)
+                                })
+                            }
+                        })
+                    }
+                }}
             >
-                {label.toUpperCase()}
+                <planeGeometry args={[3, 4]} />
+                <meshStandardMaterial
+                    color={hovered ? "#ffddaa" : color}
+                    emissive={hovered ? "#ffddaa" : "#000000"}
+                    emissiveIntensity={hovered ? 0.2 : 0}
+                />
+            </mesh>
+
+            {/* LABEL */}
+            <Text
+                position={[0, -2.5, 0.1]}
+                fontSize={0.2}
+                color="white"
+                anchorX="center"
+                anchorY="top"
+                maxWidth={2.5}
+            >
+                {label}
             </Text>
         </group>
     )

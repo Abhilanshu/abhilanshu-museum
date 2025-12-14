@@ -40,35 +40,37 @@ export function CameraController({ playerRef }) {
             // Actually, let's just make the camera move to a "Inspect" position known for that artifact ID in a lookup map here.
 
             // Updated Layout Coordinates matching Scene.jsx (Safe Center +/- 6)
+            // [FIXED] Updated Focus Targets for Current Artifacts
             const focusTargets = {
-                'venus': { pos: [0, 2, 33], target: [0, 1.2, 30] },
-                'thutmose': { pos: [-6, 2, 23], target: [-6, 1, 20] },
-                'jaguar': { pos: [6, 2, 23], target: [6, 1, 20] },
-                'ankh': { pos: [-6, 2, 13], target: [-6, 1, 10] },
-                'cross': { pos: [6, 2, 13], target: [6, 1, 10] },
-                'pieta': { pos: [0, 2, -5], target: [0, 1, -10] }
+                'cat': { pos: [-3, 1.5, -5], target: [-3, 1, -8] },
+                'statuary': { pos: [0, 1.5, -5], target: [0, 1, -8] },
+                'pharaoh': { pos: [3, 1.5, -5], target: [3, 1, -8] },
+                'ankh': { pos: [6, 1.5, -4], target: [6, 1, -7] },
+                // Fallback for any unknown ID
+                'default': { pos: [0, 2, 0], target: [0, 0, -8] }
             }
 
-            const config = focusTargets[activeArtifact]
+            const config = focusTargets[activeArtifact] || focusTargets['default']
+
             if (config) {
-                // Animate position
+                // Animate position (Smooth Glide)
                 gsap.to(camera.position, {
                     x: config.pos[0],
                     y: config.pos[1],
                     z: config.pos[2],
-                    duration: 1.5,
-                    ease: "power2.inOut"
+                    duration: 1.2, // Slightly faster for responsiveness
+                    ease: "power3.inOut"
                 })
 
-                // Animate target (this requires controls to be updated or manual lookAt tweening)
-                // If using OrbitControls, we animate the controls.target
+                // Animate target (LookAt)
                 if (controlsRef.current) {
                     gsap.to(controlsRef.current.target, {
                         x: config.target[0],
                         y: config.target[1],
                         z: config.target[2],
-                        duration: 1.5,
-                        ease: "power2.inOut"
+                        duration: 1.2,
+                        ease: "power3.inOut",
+                        onUpdate: () => controlsRef.current.update() // Force update
                     })
                 }
             }

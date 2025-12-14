@@ -1,24 +1,11 @@
 export const artifactData = {
-    'venus': {
-        title: 'Venus de Milo',
-        year: 'c. 100 BCE',
-        description: 'An ancient Greek statue and one of the most famous works of ancient Greek sculpture. Created at some time between 130 and 100 BC, the statue is believed to depict Aphrodite, the Greek goddess of love and beauty.',
-        material: 'Parian Marble',
-        origin: 'Milos, Greece'
-    },
-    'durga': {
-        title: 'Maa Durga',
-        year: 'Contemporary',
-        description: 'A powerful representation of the Hindu Goddess Durga, symbolizing the victory of good over evil. This centerpiece captures the divine energy and protective nature of the Mother Goddess.',
-        material: 'Gold & Bronze',
-        origin: 'India'
-    },
-    'thutmose': {
-        title: 'Bust of Thutmose',
-        year: 'c. 1345 BCE',
-        description: 'A masterwork of ancient Egyptian portraiture. This bust represents the high level of craft achieved during the Amarna period.',
-        material: 'Limestone',
-        origin: 'Amarna, Egypt'
+    // --- CENTER PATH (Wisdom) ---
+    'statuary': {
+        title: 'The Guardians',
+        year: '19th Century',
+        description: 'A monumental trio of celestial guardians, watching over the gallery entrance. They symbolize protection, faith, and unity.',
+        material: 'Stone',
+        origin: 'Unknown'
     },
     'buddha': {
         title: 'Meditating Buddha',
@@ -27,14 +14,15 @@ export const artifactData = {
         material: 'Sandstone',
         origin: 'Sarnath, India'
     },
-
-    'pharaoh': {
-        title: 'Pharaoh Ramesses II',
-        year: 'c. 1213 BCE',
-        description: 'One of the greatest pharaohs of ancient Egypt. This statue captures his regal authority and divine connection.',
-        material: 'Granite',
-        origin: 'Thebes, Egypt'
+    'durga': {
+        title: 'Maa Durga',
+        year: 'Contemporary',
+        description: 'A powerful representation of the Hindu Goddess Durga, symbolizing the victory of good over evil. This centerpiece captures the divine energy and protective nature of the Mother Goddess.',
+        material: 'Gold & Bronze',
+        origin: 'India'
     },
+
+    // --- LEFT WING (Egypt) ---
     'cat': {
         title: 'Bastet Cat',
         year: 'c. 600 BCE',
@@ -42,12 +30,19 @@ export const artifactData = {
         material: 'Bronze',
         origin: 'Saqqara, Egypt'
     },
-    'pieta': {
-        title: 'The Pieta',
-        year: '1499',
-        description: 'Michelangelo’s masterpiece. A Renaissance sculpture depicting the body of Jesus on the lap of his mother Mary after the Crucifixion.',
-        material: 'Carrara Marble',
-        origin: 'Vatican City'
+    'pharaoh': {
+        title: 'Pharaoh Ramesses II',
+        year: 'c. 1213 BCE',
+        description: 'One of the greatest pharaohs of ancient Egypt. This statue captures his regal authority and divine connection.',
+        material: 'Granite',
+        origin: 'Thebes, Egypt'
+    },
+    'thutmose': {
+        title: 'Bust of Thutmose',
+        year: 'c. 1345 BCE',
+        description: 'A masterwork of ancient Egyptian portraiture. This bust represents the high level of craft achieved during the Amarna period.',
+        material: 'Limestone',
+        origin: 'Amarna, Egypt'
     },
     'ankh': {
         title: 'Sacred Ankh',
@@ -56,6 +51,29 @@ export const artifactData = {
         material: 'Gold',
         origin: 'Egypt'
     },
+
+    // --- RIGHT WING (Classics) ---
+    'pieta': {
+        title: 'The Pieta',
+        year: '1499',
+        description: 'Michelangelo’s masterpiece. A Renaissance sculpture depicting the body of Jesus on the lap of his mother Mary after the Crucifixion.',
+        material: 'Carrara Marble',
+        origin: 'Vatican City'
+    },
+    'venus': {
+        title: 'Venus de Milo',
+        year: 'c. 100 BCE',
+        description: 'An ancient Greek statue and one of the most famous works of ancient Greek sculpture. Depicts Aphrodite, the Greek goddess of love.',
+        material: 'Parian Marble',
+        origin: 'Milos, Greece'
+    },
+    'angel': {
+        title: 'Seraphim',
+        year: '18th Century',
+        description: 'A celestial being of the highest order. This statue captures the moment of descent, wings unfurled in divine grace.',
+        material: 'Marble',
+        origin: 'Rome, Italy'
+    },
     'cross': {
         title: 'Relic Cross',
         year: 'Medieval',
@@ -63,11 +81,34 @@ export const artifactData = {
         material: 'Iron & Gold',
         origin: 'Europe'
     },
-    'jaguar': {
-        title: 'Aztec Jaguar',
-        year: 'c. 1400',
-        description: 'The Jaguar Knights were an elite military order in Aztec society. This statue represents the ferocity and power of the animal.',
-        material: 'Stone',
-        origin: 'Mexico'
+
+    // --- PAINTINGS ---
+    'painting_1': {
+        title: 'The Renaissance',
+        year: '1510',
+        description: 'A study of light and shadow typical of the High Renaissance period. This canvas represents the birth of modern art history.',
+        material: 'Oil on Canvas',
+        origin: 'Florence'
+    },
+    'painting_2': {
+        title: 'Valley Landscape',
+        year: '1870',
+        description: 'A serene landscape capturing the beauty of the natural world, likely inspired by the Barbizon school.',
+        material: 'Oil on Canvas',
+        origin: 'France'
+    },
+    'painting_3': {
+        title: 'Abstract No. 5',
+        year: '1940',
+        description: 'A bold exploration of form and color, breaking away from traditional representation to express pure emotion.',
+        material: 'Acrylic',
+        origin: 'New York'
+    },
+    'painting_4': {
+        title: 'The Noble',
+        year: '1650',
+        description: 'A portrait of a distinguished figure from the Baroque era, showcasing the dramatic use of chiaroscuro.',
+        material: 'Oil on Canvas',
+        origin: 'Spain'
     }
 }

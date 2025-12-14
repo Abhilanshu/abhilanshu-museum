@@ -1,212 +1,184 @@
-import { useGLTF, Environment, Sparkles, MeshReflectorMaterial, CameraShake, SpotLight } from '@react-three/drei'
+import { useGLTF, Environment, Sparkles, MeshReflectorMaterial, CameraShake, SpotLight, PointerLockControls } from '@react-three/drei'
 import { EffectComposer, Noise, Vignette } from '@react-three/postprocessing'
+import React from 'react'
 import { Player } from '../Player/Player'
 import { Artifact } from './Artifact'
 import { CameraController } from './CameraController'
+import { DebugBox } from './DebugBox'
+import { useGameStore } from '../../stores/useGameStore'
+import { SketchEffect } from '../Effects/SketchEffect'
+import { Painting } from './Painting' // [FIXED] Import at top
 
 export function Scene() {
-    const { scene: museum } = useGLTF('/models/vr_tour.glb')
+    const intro = useGameStore((state) => state.intro)
+    const sketchIntensity = useGameStore((state) => state.sketchIntensity)
 
     return (
         <>
-            <color attach="background" args={['#050510']} />
-            <fog attach="fog" args={['#050510', 5, 100]} />
+            {!intro && <PointerLockControls selector="#canvas-container" />}
 
-            {/* Atmospheric Particles (Gold for Magic) */}
-            <Sparkles
-                count={100}
-                scale={20}
-                size={2}
-                speed={0.4}
-                opacity={0.5}
-                color="#FFD700"
-                position={[0, 5, 0]}
-            />
-
-            {/* Cinematic Lighting: Orange/Blue Contrast */}
-            <ambientLight intensity={0.6} color="#4444ff" /> {/* Cool Shadows */}
-            <pointLight position={[0, 12, 0]} intensity={0.5} color="#ffffff" />
-            <directionalLight position={[10, 10, 5]} intensity={1} color="#ffaa44" /> {/* Warm Sun */}
-
-            {/* Museum Model - VR Tour Hintze Hall */}
-            <primitive object={museum} scale={1} position={[0, 0, 0]} />
-
-            {/* REFLECTIVE FLOOR REMOVED FOR PERFORMANCE AND INTEGRATION 
-                The new surface model likely has its own floor.
-            */}
-
-            <Player />
-            <CameraController />
-
-            {/* --- Artifacts (LAYOUT: Grand Hall - Safe Center Aisle +/- 6) --- */}
-
-            {/* START: Venus (Entrance Center) */}
-            <Artifact
-                id="venus"
-                modelPath="/models/venus.glb"
-                position={[0, 0, 30]} // y=0 to fix floating
-                label="Venus"
-                scale={0.05}
-                yOffset={0} // Removed offset
-            />
-            {/* Volumetric GOD RAY on Venus */}
-            <SpotLight
-                position={[0, 15, 25]}
-                target-position={[0, 0, 30]}
-                penumbra={0.5}
-                radiusTop={0.4}
-                radiusBottom={40}
-                distance={40}
-                angle={0.45}
-                attenuation={20}
-                anglePower={5}
-                intensity={10}
-                opacity={0.5}
-                color={'#fffedb'}
-                volumetric
-                debug={false}
+            {/* LIGHTING: Art Gallery Style */}
+            <ambientLight intensity={0.8} color="#ffffff" />
+            <hemisphereLight skyColor="#ffffff" groundColor="#ffccaa" intensity={0.6} />
+            <pointLight position={[-15, 10, 0]} intensity={2} color="#ff0055" distance={50} />
+            <pointLight position={[15, 10, 0]} intensity={2} color="#0088ff" distance={50} />
+            <directionalLight
+                position={[5, 15, 5]}
+                intensity={1}
+                color="#ffeecc"
+                castShadow
+                shadow-mapSize={[1024, 1024]}
+                shadow-bias={-0.0001}
             />
 
-            {/* ROW 1: Egyptian Classics (Z=22) */}
-            <Artifact
-                id="thutmose"
-                modelPath="/models/thutmose.glb"
-                position={[-6, 0, 22]}
-                rotation={[0, Math.PI / 2, 0]}
-                label="Thutmose"
-                scale={0.5}
-                yOffset={0.8}
-            />
-            <Artifact
-                id="jaguar"
-                modelPath="/models/jaguar_2.glb"
-                position={[6, 0, 22]}
-                rotation={[0, -Math.PI / 2, 0]}
-                label="Jaguar"
-                scale={1.5}
-                yOffset={0.5}
-            />
+            <group position={[0, -1, 0]}>
+                <MuseumHall />
+                <ArtifactsGroup />
+                <Player />
+            </group>
 
-            {/* ROW 2: New Egyptian (Z=15) */}
-            <Artifact
-                id="pharaoh"
-                modelPath="/models/pharaoh.glb"
-                position={[-6, 0, 15]}
-                rotation={[0, Math.PI / 2, 0]}
-                label="Pharaoh"
-                scale={0.5}
-                yOffset={0}
-            />
-            <Artifact
-                id="cat"
-                modelPath="/models/cat.glb"
-                position={[6, 0, 15]}
-                rotation={[0, -Math.PI / 2, 0]}
-                label="Egyptian Cat"
-                scale={0.05}
-                yOffset={0.5}
-            />
+            {/* Cinematic Post-Processing */}
+            <EffectComposer>
+                <SketchEffect intensity={sketchIntensity} />
+                <Noise opacity={0.05} />
+                <Vignette eskil={false} offset={0.1} darkness={0.3} />
+            </EffectComposer>
 
-            {/* ROW 3: Relics (Z=8) */}
-            <Artifact
-                id="ankh"
-                modelPath="/models/ankh.glb"
-                position={[-6, 0, 8]}
-                rotation={[0, Math.PI / 2, 0]}
-                label="Ankh"
-                scale={0.5} // Normalized Size
-                yOffset={0.8}
-            />
-            <Artifact
-                id="cross"
-                modelPath="/models/cross.glb"
-                position={[6, 0, 8]}
-                rotation={[0, -Math.PI / 2, 0]}
-                label="Relic Cross"
-                scale={0.5}
-                yOffset={0}
-            />
-
-            {/* CENTERPIECE: Maa Durga (Z=0) */}
-            <Artifact
-                id="durga"
-                modelPath="/models/durga.glb"
-                position={[0, 0, 0]}
-                rotation={[0, 0, 0]}
-                label="Maa Durga"
-                scale={1.5}
-                yOffset={0}
-            />
-            <SpotLight position={[0, 15, 0]} target-position={[0, 0, 0]} penumbra={0.5} angle={0.3} intensity={5} color={'#ffaa00'} volumetric distance={30} opacity={0.3} />
-
-            {/* ROW 4: Power & Peace (Z=-8) */}
-            <Artifact
-                id="lion"
-                modelPath="/models/lion_serpent.glb"
-                position={[-6, 0, -8]}
-                rotation={[0, Math.PI / 4, 0]}
-                label="Lion & Serpent"
-                scale={2}
-                yOffset={0}
-            />
-            <Artifact
-                id="buddha"
-                modelPath="/models/buddha.glb"
-                position={[6, 0, -8]}
-                rotation={[0, -Math.PI / 4, 0]}
-                label="Buddha"
-                scale={1.0}
-                yOffset={0}
-            />
-
-            {/* END: Pieta (Grand Finale) */}
-            <Artifact
-                id="pieta"
-                modelPath="/models/pieta.glb"
-                position={[0, 0, -10]}
-                rotation={[0, 0, 0]}
-                label="The Pieta"
-                scale={1.5}
-                yOffset={0}
-            />
-            {/* Volumetric GOD RAY on Pieta */}
-            <SpotLight
-                position={[0, 15, -15]}
-                target-position={[0, 0, -10]}
-                penumbra={0.5}
-                radiusTop={0.4}
-                radiusBottom={40}
-                distance={40}
-                angle={0.45}
-                attenuation={20}
-                anglePower={5}
-                intensity={8}
-                opacity={0.4}
-                color={'#fffedb'}
-                volumetric
-                debug={false}
-            />
-            {/* Handheld Camera - Safe Mode */}
-            <CameraShake
-                maxYaw={0.01}
-                maxPitch={0.01}
-                maxRoll={0.01}
-                yawFrequency={0.05}
-                pitchFrequency={0.05}
-                rollFrequency={0.05}
-                intensity={0.1}
-                decay={false}
-                decayRate={0.65}
-            />
-
+            {/* Environment */}
+            <Sparkles count={50} scale={12} size={2} speed={0.4} opacity={0.5} />
             <Environment preset="city" />
 
-            {/* Post Processing: Clean, Sharp, No Blur */}
-            <EffectComposer disableNormalPass>
-                <Noise opacity={0.02} />
-                <Noise opacity={0.02} />
-                {/* Vignette removed as per user request */}
-            </EffectComposer>
+            {/* <DebugBox /> */}
+
+            {/* Camera Manager */}
+            <CameraController />
+        </>
+    )
+}
+
+function MuseumHall() {
+    const { scene } = useGLTF('/models/new_hall.glb')
+    return <primitive object={scene} scale={1} position={[0, -1, 0]} receiveShadow />
+}
+
+// [UPDATED] The Grand Hall Layout (11 Artifacts + Paintings)
+function ArtifactsGroup() {
+    return (
+        <>
+            {/* --- CENTER PATH (The Wisdom Axis) --- */}
+
+            {/* 1. START: The Guardians */}
+            <React.Suspense fallback={null}>
+                <group position={[0, 0, -8]}>
+                    <SpotLight position={[0, 8, 2]} angle={0.5} penumbra={0.5} intensity={6} color="#ffffff" distance={20} />
+                    <Artifact id="statuary" modelPath="/models/statuary.glb" label="The Guardians" scale={0.2} />
+                </group>
+            </React.Suspense>
+
+            {/* 2. MID: Buddha */}
+            <React.Suspense fallback={null}>
+                <group position={[0, 0, -18]}>
+                    <SpotLight position={[0, 8, 2]} angle={0.5} penumbra={0.5} intensity={8} color="#ffaa55" distance={20} />
+                    <Artifact id="buddha" modelPath="/models/buddha.glb" label="Sakyamuni" scale={0.25} />
+                </group>
+            </React.Suspense>
+
+            {/* 3. END: Maa Durga (Grand Centerpiece) */}
+            <React.Suspense fallback={null}>
+                <group position={[0, 0, -32]}>
+                    <SpotLight position={[0, 15, 10]} angle={0.6} penumbra={0.4} intensity={15} color="#ffcc00" distance={40} />
+                    <Artifact id="durga" modelPath="/models/durga.glb" label="Maa Durga" scale={0.25} />
+                </group>
+            </React.Suspense>
+
+
+            {/* --- LEFT WING (The Ancients / Egypt) --- */}
+
+            {/* 4. Bastet */}
+            <React.Suspense fallback={null}>
+                <group position={[-6, 0, -8]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ffaa00" />
+                    <Artifact id="cat" modelPath="/models/cat.glb" label="Bastet" scale={0.2} rotation={[0, Math.PI / 6, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 5. Pharaoh */}
+            <React.Suspense fallback={null}>
+                <group position={[-6, 0, -16]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ffaa00" />
+                    <Artifact id="pharaoh" modelPath="/models/pharaoh.glb" label="Ramesses" scale={0.2} rotation={[0, Math.PI / 8, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 6. Thutmose */}
+            <React.Suspense fallback={null}>
+                <group position={[-6, 0, -24]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ffaa00" />
+                    <Artifact id="thutmose" modelPath="/models/thutmose.glb" label="Thutmose" scale={0.2} rotation={[0, Math.PI / 8, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 7. Ankh */}
+            <React.Suspense fallback={null}>
+                <group position={[-6, 0, -32]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#00ffff" />
+                    <Artifact id="ankh" modelPath="/models/ankh.glb" label="Ankh" scale={0.2} rotation={[0, Math.PI / 4, 0]} />
+                </group>
+            </React.Suspense>
+
+
+            {/* --- RIGHT WING (The Classics / Divine) --- */}
+
+            {/* 8. Pieta */}
+            <React.Suspense fallback={null}>
+                <group position={[6, 0, -8]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#88aaff" />
+                    <Artifact id="pieta" modelPath="/models/pieta.glb" label="The Pieta" scale={0.2} rotation={[0, -Math.PI / 6, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 9. Venus */}
+            <React.Suspense fallback={null}>
+                <group position={[6, 0, -16]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ccaaff" />
+                    <Artifact id="venus" modelPath="/models/venus.glb" label="Venus" scale={0.15} rotation={[0, -Math.PI / 8, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 10. Angel */}
+            <React.Suspense fallback={null}>
+                <group position={[6, 0, -24]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ffffff" />
+                    <Artifact id="angel" modelPath="/models/angel.glb" label="Seraph" scale={0.05} rotation={[0, -Math.PI / 8, 0]} />
+                </group>
+            </React.Suspense>
+
+            {/* 11. Cross */}
+            <React.Suspense fallback={null}>
+                <group position={[6, 0, -32]}>
+                    <SpotLight position={[0, 6, 2]} angle={0.4} intensity={4} color="#ff0000" />
+                    <Artifact id="cross" modelPath="/models/cross.glb" label="Relic" scale={0.2} rotation={[0, -Math.PI / 4, 0]} />
+                </group>
+            </React.Suspense>
+
+
+            {/* --- PAINTINGS (Walls) --- */}
+            <PaintingGroup />
+
+        </>
+    )
+}
+
+function PaintingGroup() {
+    return (
+        <>
+            {/* Left Wall Paintings */}
+            <Painting id="painting_1" position={[-12, 4, -8]} rotation={[0, Math.PI / 2, 0]} color="#8B4513" label="Renaissance" />
+            <Painting id="painting_2" position={[-12, 4, -18]} rotation={[0, Math.PI / 2, 0]} color="#556B2F" label="Landscape" />
+
+            {/* Right Wall Paintings */}
+            <Painting id="painting_3" position={[12, 4, -8]} rotation={[0, -Math.PI / 2, 0]} color="#483D8B" label="Abstract" />
+            <Painting id="painting_4" position={[12, 4, -18]} rotation={[0, -Math.PI / 2, 0]} color="#800000" label="Portrait" />
         </>
     )
 }
